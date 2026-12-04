@@ -27,6 +27,7 @@ This plugin adds two things the built-in system doesn't:
   brew install terminal-notifier
   ```
 - **Terminal.app**: The standard terminal for macOS. Using other terminals like iTerm2, Kitty, VS Code terminal, etc also works, but tab identifying doesnt work then
+- **GUI hosts without a terminal** (e.g. Claudian in Obsidian): supported too. Notifications are suppressed while the host app (Obsidian) is frontmost and sent as soon as you switch to another app. Clicking the notification brings the host app back.
 
 ---
 

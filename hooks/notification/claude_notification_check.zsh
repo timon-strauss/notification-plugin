@@ -78,6 +78,23 @@ if [[ -n "$frontmost_pid" && -n "$my_tty" ]]; then
   done
 fi
 
+# No TTY at all: Claude was spawned directly by a GUI app instead of a
+# terminal — e.g. the Claudian plugin inside Obsidian, which runs Claude
+# as a child process of the Obsidian (Electron) app. In that case walk up
+# OUR OWN process ancestry and check whether the frontmost app is one of
+# our ancestors. If it is, that app's window is in front -> suppress.
+gui_host_focused=false
+if [[ -z "$my_tty" && -n "$frontmost_pid" ]]; then
+  pid=$PPID
+  while [[ -n "$pid" && "$pid" != "1" && "$pid" != "0" ]]; do
+    if [[ "$pid" == "$frontmost_pid" ]]; then
+      gui_host_focused=true
+      break
+    fi
+    pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
+  done
+fi
+
 # Even if the terminal *app* is focused, the user might be on a DIFFERENT
 # tab. Drill one level deeper for Apple's Terminal.app and compare the
 # selected tab's TTY against ours. For iTerm / other terminals we can't
@@ -96,6 +113,9 @@ if $terminal_focused; then
     # Non-Terminal.app (iTerm2 etc.) — trust the app-level focus check.
     tab_focused=true
   fi
+elif $gui_host_focused; then
+  # Hosting GUI app (e.g. Obsidian) is frontmost — no tabs to inspect.
+  tab_focused=true
 fi
 
 # ---------------------------------------------------------------------------
